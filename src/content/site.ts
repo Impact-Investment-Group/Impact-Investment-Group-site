@@ -110,6 +110,10 @@ export const contactDetails = {
   /** The company WhatsApp number, shown on /contact beside the WhatsApp glyph. */
   whatsapp: "+44 7482 811244",
   hours: "Mon–Fri, 9–5",
+  /** The company's social pages, shown on /contact under the hours. Clean
+   *  addresses: the share and tracking parameters are left off. */
+  instagram: "https://www.instagram.com/impact_investment_group",
+  facebook: "https://www.facebook.com/profile.php?id=61595308222674",
 } as const;
 
 /** Same labels as the header, so the two never drift apart. */

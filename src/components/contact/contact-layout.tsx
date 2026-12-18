@@ -2,8 +2,10 @@ import {
   CalendarDays,
   Check,
   Clock,
+  Facebook,
   HandCoins,
   Handshake,
+  Instagram,
   LifeBuoy,
   Mail,
   Megaphone,
@@ -110,6 +112,18 @@ export function ContactLayout({
                 <Clock aria-hidden="true" />
                 {contactDetails.hours}
               </span>
+            </li>
+            <li>
+              <a href={contactDetails.instagram} target="_blank" rel="noopener">
+                <Instagram aria-hidden="true" />
+                Instagram
+              </a>
+            </li>
+            <li>
+              <a href={contactDetails.facebook} target="_blank" rel="noopener">
+                <Facebook aria-hidden="true" />
+                Facebook
+              </a>
             </li>
           </ul>
           <section
