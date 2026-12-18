@@ -107,6 +107,8 @@ export const siteDescription =
 export const contactDetails = {
   email: generalEnquiriesAddress,
   phone: "+44 7539 088373",
+  /** The company WhatsApp number, shown on /contact beside the WhatsApp glyph. */
+  whatsapp: "+44 7482 811244",
   hours: "Mon–Fri, 9–5",
 } as const;
 
