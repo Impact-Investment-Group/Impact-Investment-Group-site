@@ -83,8 +83,11 @@ export function RegisterPage({ initialRoleId }: { initialRoleId?: string }) {
         <div className="registration-directory__intro">
           <PreReleaseBadge className="mb-6 w-fit" />
           <p className="eyebrow text-teal-600">{pickerContent.eyebrow}</p>
+          {/* Wave 1515: a role page's one h1 is the role's own heading, so the
+              ten role pages no longer share one. /register keeps the picker's.
+              Same element, same size and style. */}
           <h1 className="heading-tight mt-4 text-balance text-[clamp(2.125rem,4vw,3.5rem)] font-bold text-ink">
-            {pickerContent.h1}
+            {role ? role.h1 : pickerContent.h1}
           </h1>
           <p className="measure mt-5 text-base leading-relaxed text-ink-muted">
             {pickerContent.lede}
