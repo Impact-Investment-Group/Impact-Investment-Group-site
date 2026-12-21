@@ -29,8 +29,9 @@ export function ogUrl(path: string) {
   return { property: "og:url", content: pageUrl(path) };
 }
 
-/** The page's one canonical link. Links are not de-duplicated by the router,
- *  so this belongs in each route's head and never in the root's. */
+/** The page's one canonical link. The router drops identical link tags, but a
+ *  root canonical and a route canonical with different hrefs would both
+ *  render, so this belongs in each route's head and never in the root's. */
 export function canonicalLink(path: string) {
   return { rel: "canonical", href: pageUrl(path) };
 }

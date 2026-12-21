@@ -118,9 +118,11 @@ export const Route = createRootRoute({
       { property: "og:site_name", content: "Impact Investment Group" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      /* Wave 1515: the share card on every page, once. A route that sets its
-         own og:image overrides this one, because the router keeps the
-         deepest route's value for each name or property. */
+      /* Wave 1515: the share card on every page, once. The router keeps the
+         deepest route's value for each name or property, so a route that sets
+         its own og:image overrides this one; it must also set its own
+         og:image:width, og:image:height and og:image:alt, or these still apply
+         to its image. */
       ...shareImageMeta,
       /* Follows the HEADER ground, which is what sits under the browser's
          own bar. Navy here on a white header put a dark strip above the page
