@@ -45,3 +45,6 @@ Every browser check in its CI container: NOT RUN. Locally I ran `wave909-experie
 ## After the fresh read
 Verdict: READY WITH NOTES. This pass changed the test: it now takes the role count from the built `/register/<id>/` pages and needs only that their headings all differ, reads each role's `id` and `h1` from its own block in any order, and reads the share card's address from `seo.ts`. The A5 and A6 mutations still turn it red. It also corrected two comments (the share card, the canonical link) and the README's sitemap line.
 Not changed: the registered office stays one line in `streetAddress` (splitting it needs new content fields); the logo is below Google's 112 by 112 guidance (needs a square file from the owner); Google rarely shows FAQ results for commercial sites, so the `FAQPage` block may not show; and the role pages' headings now wrap to two or three lines at desktop width, for the owner to look at.
+
+## After landing: Google Search Console (21 Dec 2026)
+`public/google9db81206082f4b45.html` is the ownership file Google Search Console gave a team member for the URL prefix property `https://impactinvestmentgroup.co.uk/`. It must stay in `public/` byte for byte: Google reads it again from time to time, and removing or changing it drops the verification. It is not a page, so it is not in the sitemap.
