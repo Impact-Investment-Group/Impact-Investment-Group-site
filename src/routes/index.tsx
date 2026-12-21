@@ -20,6 +20,7 @@ import {
   openStreetMapAttribution,
 } from "@/content/trust";
 import { iconByName } from "@/lib/icon-registry";
+import { canonicalLink, ogUrl } from "@/lib/seo";
 import "@/components/home/friendly-home.css";
 
 const icon = (name: string): LucideIcon => iconByName(name);
@@ -44,23 +45,12 @@ export const Route = createFileRoute("/")({
           "Matching local authorities, care and support providers, landlords and investors to compliant supported housing.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://impactinvestmentgroup.co.uk/" },
-      /* The link card WhatsApp, LinkedIn and X draw. Absolute URL, 1200 x 630,
-         under 300 KB: WhatsApp ignores a relative path and a larger file. */
-      {
-        property: "og:image",
-        content: "https://impactinvestmentgroup.co.uk/images/brand/og-default-20261124.png",
-      },
-      { property: "og:image:width", content: "1200" },
-      { property: "og:image:height", content: "630" },
-      { property: "og:image:alt", content: "Impact Investment Group logo" },
+      ogUrl("/"),
+      /* The link card WhatsApp, LinkedIn and X draw is set once for every
+         page in the root head (src/lib/seo.ts), so it is not repeated here. */
       { name: "twitter:card", content: "summary_large_image" },
-      {
-        name: "twitter:image",
-        content: "https://impactinvestmentgroup.co.uk/images/brand/og-default-20261124.png",
-      },
     ],
-    links: [{ rel: "canonical", href: "https://impactinvestmentgroup.co.uk/" }],
+    links: [canonicalLink("/")],
   }),
 });
 
