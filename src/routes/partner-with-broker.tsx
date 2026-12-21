@@ -12,10 +12,10 @@ export const Route = createFileRoute("/partner-with-broker")({
   component: PartnerRoutePage,
   head: () => ({
     meta: [
-      { title: "Partner with a Broker — Impact Investment Group" },
-      { name: "description", content: profile.summary },
-      { property: "og:title", content: "Partner with a Broker — Impact Investment Group" },
-      { property: "og:description", content: profile.summary },
+      { title: `${profile.searchTitle} | Impact Investment Group` },
+      { name: "description", content: profile.searchDescription },
+      { property: "og:title", content: `${profile.searchTitle} | Impact Investment Group` },
+      { property: "og:description", content: profile.searchDescription },
       ogUrl(profile.path),
       ldJson(breadcrumbLd({ name: profile.label, path: profile.path })),
     ],

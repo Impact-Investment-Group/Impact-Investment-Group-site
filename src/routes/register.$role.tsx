@@ -23,8 +23,8 @@ export const Route = createFileRoute("/register/$role")({
   head: ({ loaderData }) => {
     const role = loaderData?.role;
     if (!role) return {};
-    // A pipe, not an em dash. The rest of the site's titles use an em
-    // dash and these two deliberately do not: this wave authors none.
+    // A pipe, like every other title on the site since wave 1515, which
+    // swapped the long dashes the others carried for the same pipe.
     const title = `${role.h1} | Impact Investment Group`;
     const path = `/register/${role.id}`;
     return {

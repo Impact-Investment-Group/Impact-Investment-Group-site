@@ -21,9 +21,9 @@ export const Route = createFileRoute("/solutions")({
   component: SolutionsPage,
   head: () => ({
     meta: [
-      { title: "The Solution — Impact Investment Group" },
+      { title: "The Solution | Impact Investment Group" },
       { name: "description", content: solutionHero.lead },
-      { property: "og:title", content: "The Solution — Impact Investment Group" },
+      { property: "og:title", content: "The Solution | Impact Investment Group" },
       { property: "og:description", content: solutionHero.lead },
       { property: "og:type", content: "article" },
       ogUrl("/solutions"),

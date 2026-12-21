@@ -52,8 +52,7 @@ import "@/components/contact/legal-experience.css";
  * Investment Platform" before it). This is the one page whose whole job is to
  * establish that the legal entity is Impact Investment Group UK Limited, so it
  * carries the full registered name rather than the trading one. The
- * separator is a middot rather than the dash the other titles use because this
- * project's canon forbids the em dash in anything newly written.
+ * separator is a middot; the other titles use a pipe (wave 1515).
  */
 const title = "Legal and company information · Impact Investment Group UK Limited";
 const description =

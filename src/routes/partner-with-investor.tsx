@@ -12,15 +12,16 @@ export const Route = createFileRoute("/partner-with-investor")({
     return { profile: getPartnerProfile("investor") };
   },
   component: PartnerRoutePage,
-  head: () => partnerHead(profile.label, profile.summary, profile.path),
+  head: () =>
+    partnerHead(profile.label, profile.searchTitle, profile.searchDescription, profile.path),
 });
 
-function partnerHead(label: string, description: string, path: string) {
+function partnerHead(label: string, searchTitle: string, description: string, path: string) {
   return {
     meta: [
-      { title: `${label} partnerships | Impact Investment Group` },
+      { title: `${searchTitle} | Impact Investment Group` },
       { name: "description", content: description },
-      { property: "og:title", content: `${label} partnerships | Impact Investment Group` },
+      { property: "og:title", content: `${searchTitle} | Impact Investment Group` },
       { property: "og:description", content: description },
       { property: "og:type", content: "article" },
       ogUrl(path),
