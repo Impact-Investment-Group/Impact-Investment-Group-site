@@ -22,7 +22,7 @@ Semantic HTML: one <h1> per page, real <section> landmarks, <nav>, <main>, <foot
 
 Accessibility: WCAG 2.2 AA. Visible focus rings, aria-label on icon-only buttons, prefers-reduced-motion respected on every animation, all interactive targets 44px minimum
 
-SEO: per-page metadata export with title, description and Open Graph tags. sitemap.ts and robots.ts
+SEO: per-page metadata export with title, description and Open Graph tags. sitemap.xml is written from the built pages by scripts/pages-postbuild.mjs; robots.txt is in public/ and names it
 
 Content lives in typed data files under /content (e.g. content/stats.ts, content/solutions.ts), not inlined in JSX, so copy can be edited without touching layout
 
