@@ -41,3 +41,7 @@ Every browser check in its CI container: NOT RUN. Locally I ran `wave909-experie
 - Logo in `Organization` is the 400 by 64 lockup; Google asks for at least 112 by 112. A square logo file would need the owner.
 - Instagram and Facebook as `sameAs`, once confirmed as the company's own.
 - The 1,219 internal links without the closing slash: a later wave could set `trailingSlash` and update the pinned hrefs in the checks together.
+
+## After the fresh read
+Verdict: READY WITH NOTES. This pass changed the test: it now takes the role count from the built `/register/<id>/` pages and needs only that their headings all differ, reads each role's `id` and `h1` from its own block in any order, and reads the share card's address from `seo.ts`. The A5 and A6 mutations still turn it red. It also corrected two comments (the share card, the canonical link) and the README's sitemap line.
+Not changed: the registered office stays one line in `streetAddress` (splitting it needs new content fields); the logo is below Google's 112 by 112 guidance (needs a square file from the owner); Google rarely shows FAQ results for commercial sites, so the `FAQPage` block may not show; and the role pages' headings now wrap to two or three lines at desktop width, for the owner to look at.
