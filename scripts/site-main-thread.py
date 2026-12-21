@@ -124,10 +124,15 @@ try:
         browser = playwright.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
         for width in WIDTHS:
             for path in PAGES:
-                row = measure(browser, path, width)
+                where = f"{path} at {width}"
+                # One page that times out is reported alone; the rest still run.
+                try:
+                    row = measure(browser, path, width)
+                except Exception as error:  # noqa: BLE001 - reported, then failed
+                    failures.append(f"{where}: could not be measured: {str(error).splitlines()[0]}")
+                    continue
                 rows.append(row)
                 print(json.dumps(row), flush=True)
-                where = f"{path} at {width}"
                 if row["errors"]:
                     failures.append(f"{where}: page errors {row['errors']}")
                 if row["buddy"]["status"] != "ready":
@@ -135,10 +140,15 @@ try:
                 if row["quiet_busy_share"] > QUIET_CEILING:
                     failures.append(f"{where}: the main thread was {row['quiet_busy_share']:.0%} busy over {WINDOW_SECONDS} s "
                                     f"after the page settled (ceiling {QUIET_CEILING:.0%}). Buddy: {row['buddy']}")
-        control = measure(browser, *CONTROL, control=True)
-        rows.append(control)
-        print(json.dumps(control), flush=True)
-        if control["buddy"]["motion"] != "on" or control["quiet_busy_share"] < CONTROL_FLOOR:
+        try:
+            control = measure(browser, *CONTROL, control=True)
+        except Exception as error:  # noqa: BLE001 - reported, then failed
+            control = None
+            failures.append(f"control: could not be measured: {str(error).splitlines()[0]}")
+        if control:
+            rows.append(control)
+            print(json.dumps(control), flush=True)
+        if control and (control["buddy"]["motion"] != "on" or control["quiet_busy_share"] < CONTROL_FLOOR):
             failures.append(f"control: with Buddy moving in software on {CONTROL[0]} at {CONTROL[1]} the main thread was "
                             f"{control['quiet_busy_share']:.0%} busy (floor {CONTROL_FLOOR:.0%}), motion "
                             f"{control['buddy']['motion']}; the instrument may not see the fault here")

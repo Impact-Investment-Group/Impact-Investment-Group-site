@@ -23,6 +23,8 @@ server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Han
 threading.Thread(target=server.serve_forever, daemon=True).start()
 BASE = f"http://127.0.0.1:{server.server_address[1]}"
 REPORT = []
+# Wave 1516: on this runner's software renderer Buddy now holds still; keep his motion so "off" under suspension is observed.
+SOFTWARE_MOTION = "window.__buddySoftwareMotion = true;"
 ERRORS = []
 
 
@@ -169,6 +171,7 @@ with sync_playwright() as playwright:
         for width in (390, 768, 1280):
             for reduced in (False, True):
                 context = browser.new_context(viewport={"width": width, "height": 844}, reduced_motion="reduce" if reduced else "no-preference")
+                context.add_init_script(SOFTWARE_MOTION)
                 context.route("**/*", requests)
                 page = observe(context.new_page())
                 page.goto(BASE + "/platform", wait_until="networkidle")
@@ -313,6 +316,7 @@ with sync_playwright() as playwright:
         # These actual page controls were obscured by the enlarged corner actor.
         # Keep the full actor footprint clear, not merely its pointer target.
         context = browser.new_context(viewport={"width": 1280, "height": 900})
+        context.add_init_script(SOFTWARE_MOTION)
         context.route("**/*", requests)
         page = observe(context.new_page())
         for route, selector in (("/", "#hero-role-resident-label"), ("/legal", "button[aria-label='Copy registered office']")):

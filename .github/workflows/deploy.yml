@@ -353,7 +353,7 @@ jobs:
             sleep infinity
           docker exec site-browser-checks python -m pip install playwright==1.65.0 pillow
 
-      # --- focused: four short checks, each run even if an earlier one fails.
+      # --- focused: five short checks, each run even if an earlier one fails.
       - name: Check the complete local authority carousel
         if: ${{ !cancelled() && matrix.id == 'focused' && steps.browser_container.outcome == 'success' }}
         env:

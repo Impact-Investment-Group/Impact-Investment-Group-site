@@ -494,8 +494,9 @@ export async function createBuddyRenderer(canvas, library) {
       canvas,
       // Wave 1516: no graphics card, so each frame costs the main thread and
       // Buddy holds still between changes, unless a browser check keeps his
-      // motion. Decided here, in the lazy chunk, to keep the page's own
-      // JavaScript within its byte allowance.
+      // motion. Deciding it here rather than in the controller keeps the name
+      // test out of the main bundle: the homepage's JavaScript measured 779923
+      // bytes this way against 780002 the other way (allowance 780000).
       software,
       holdStill: software && !softwareMotionAllowed(globalThis),
       resize,
