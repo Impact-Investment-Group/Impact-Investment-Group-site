@@ -20,6 +20,8 @@ export interface DrawOptions {
 }
 export interface BuddyRenderer {
   canvas: HTMLCanvasElement;
+  /** Wave 1516: the WebGL renderer draws in software (no graphics card). */
+  software: boolean;
   resize(width: number, height: number, dpr?: number): void;
   draw(options?: DrawOptions): void;
   metrics(options?: { form?: Form; size?: number; inspect?: Inspect }): {

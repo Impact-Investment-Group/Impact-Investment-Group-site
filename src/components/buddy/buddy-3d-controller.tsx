@@ -6,6 +6,7 @@ import {
 import type { BuddyRenderer } from "./buddy-3d.js";
 import { frameBuddyInspection } from "./buddy-inspection-frame.js";
 import { buddyCanvasFrame } from "./buddy-canvas-frame.js";
+import { softwareMotionAllowed } from "./buddy-software-render.js";
 
 export type BuddyForm = "property" | "investment" | "support";
 export type BuddyAction =
@@ -188,8 +189,17 @@ export function BuddyCharacter({
         !disposed
       );
     }
+    // Wave 1516: with no graphics card every frame is drawn in software and
+    // copied back on the main thread, so Buddy holds still between changes,
+    // as he does for reduced motion. A graphics card changes nothing.
+    function softwareStill() {
+      return Boolean(renderer?.software) && !softwareMotionAllowed(window);
+    }
+    function holdsStill(next: Options) {
+      return reduced.matches || !next.animated || softwareStill();
+    }
     function canMove() {
-      return options.animated && !reduced.matches && inActiveViewport();
+      return !holdsStill(options) && inActiveViewport();
     }
     function family() {
       return !options.ambient
@@ -385,7 +395,7 @@ export function BuddyCharacter({
       const previous = options;
       options = next;
       if (!renderer) return;
-      if (reduced.matches || !next.animated) {
+      if (holdsStill(next)) {
         still();
         return;
       }
@@ -434,12 +444,15 @@ export function BuddyCharacter({
           return;
         }
         renderer = instance;
+        // Read by the browser checks; nothing a visitor sees.
+        if (instance.software) container.dataset["buddyRenderer"] = "software";
+        else delete container.dataset["buddyRenderer"];
         options = optionsRef.current;
         currentForm = options.form;
         phase = "first-frame";
         resize();
         setStatus("ready");
-        if (reduced.matches || !options.animated) still();
+        if (holdsStill(options)) still();
         else resume();
       } catch (error) {
         if (!disposed) {
