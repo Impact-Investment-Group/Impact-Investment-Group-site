@@ -27,7 +27,6 @@ import { Route as PartnerWithSupportProviderRouteImport } from './routes/partner
 import { Route as PartnersRouteImport } from './routes/partners'
 import { Route as PlatformRouteImport } from './routes/platform'
 import { Route as PricingRouteImport } from './routes/pricing'
-import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SolutionsRouteImport } from './routes/solutions'
 import { Route as TheProblemRouteImport } from './routes/the-problem'
 import { Route as ApiEnquiryRouteImport } from './routes/api/enquiry'
@@ -127,11 +126,6 @@ const PricingRoute = PricingRouteImport.update({
   path: '/pricing',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
-  id: '/sitemap.xml',
-  path: '/sitemap.xml',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const SolutionsRoute = SolutionsRouteImport.update({
   id: '/solutions',
   path: '/solutions',
@@ -177,7 +171,6 @@ export interface FileRoutesByFullPath {
   '/partners': typeof PartnersRoute
   '/platform': typeof PlatformRoute
   '/pricing': typeof PricingRoute
-  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/solutions': typeof SolutionsRoute
   '/the-problem': typeof TheProblemRoute
   '/api/enquiry': typeof ApiEnquiryRoute
@@ -203,7 +196,6 @@ export interface FileRoutesByTo {
   '/partners': typeof PartnersRoute
   '/platform': typeof PlatformRoute
   '/pricing': typeof PricingRoute
-  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/solutions': typeof SolutionsRoute
   '/the-problem': typeof TheProblemRoute
   '/api/enquiry': typeof ApiEnquiryRoute
@@ -230,7 +222,6 @@ export interface FileRoutesById {
   '/partners': typeof PartnersRoute
   '/platform': typeof PlatformRoute
   '/pricing': typeof PricingRoute
-  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/solutions': typeof SolutionsRoute
   '/the-problem': typeof TheProblemRoute
   '/api/enquiry': typeof ApiEnquiryRoute
@@ -258,7 +249,6 @@ export interface FileRouteTypes {
     | '/partners'
     | '/platform'
     | '/pricing'
-    | '/sitemap.xml'
     | '/solutions'
     | '/the-problem'
     | '/api/enquiry'
@@ -284,7 +274,6 @@ export interface FileRouteTypes {
     | '/partners'
     | '/platform'
     | '/pricing'
-    | '/sitemap.xml'
     | '/solutions'
     | '/the-problem'
     | '/api/enquiry'
@@ -310,7 +299,6 @@ export interface FileRouteTypes {
     | '/partners'
     | '/platform'
     | '/pricing'
-    | '/sitemap.xml'
     | '/solutions'
     | '/the-problem'
     | '/api/enquiry'
@@ -337,7 +325,6 @@ export interface RootRouteChildren {
   PartnersRoute: typeof PartnersRoute
   PlatformRoute: typeof PlatformRoute
   PricingRoute: typeof PricingRoute
-  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SolutionsRoute: typeof SolutionsRoute
   TheProblemRoute: typeof TheProblemRoute
   ApiEnquiryRoute: typeof ApiEnquiryRoute
@@ -473,13 +460,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PricingRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/sitemap.xml': {
-      id: '/sitemap.xml'
-      path: '/sitemap.xml'
-      fullPath: '/sitemap.xml'
-      preLoaderRoute: typeof SitemapDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/solutions': {
       id: '/solutions'
       path: '/solutions'
@@ -537,7 +517,6 @@ const rootRouteChildren: RootRouteChildren = {
   PartnersRoute: PartnersRoute,
   PlatformRoute: PlatformRoute,
   PricingRoute: PricingRoute,
-  SitemapDotxmlRoute: SitemapDotxmlRoute,
   SolutionsRoute: SolutionsRoute,
   TheProblemRoute: TheProblemRoute,
   ApiEnquiryRoute: ApiEnquiryRoute,

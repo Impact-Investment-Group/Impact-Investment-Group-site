@@ -12,3 +12,5 @@ Allow: /
 
 User-agent: *
 Allow: /
+
+Sitemap: https://impactinvestmentgroup.co.uk/sitemap.xml
