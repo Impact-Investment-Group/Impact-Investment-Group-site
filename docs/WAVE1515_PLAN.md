@@ -1,4 +1,4 @@
-# C-1218-2A plan: website search basics (Wave A)
+# Wave 1515 plan (briefed as C-1218-2A): website search basics (Wave A)
 
 1. `src/lib/seo.ts`: the one address form (`https://impactinvestmentgroup.co.uk` + path + `/`), canonical link and `og:url` helpers, the JSON-LD builders.
 2. A2: every route's canonical and `og:url` through the helper; `/partners` gains both.
