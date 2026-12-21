@@ -193,7 +193,9 @@ if (base || !domain) {
     pages.map((page) => `  <url><loc>https://${domain}${page}</loc></url>\n`).join("") +
     `</urlset>\n`;
   writeFileSync(join(dir, "sitemap.xml"), xml);
-  console.log(`pages-postbuild: wrote sitemap.xml with ${pages.length} page(s) on https://${domain}`);
+  console.log(
+    `pages-postbuild: wrote sitemap.xml with ${pages.length} page(s) on https://${domain}`,
+  );
 }
 console.log(
   `pages-postbuild: base="${base || "/"}", patched ${patched} file(s), ` +

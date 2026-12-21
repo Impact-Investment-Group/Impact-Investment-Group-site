@@ -47,9 +47,11 @@ const ROLE_H1 = Object.fromEntries(
 /** publishedFaq is [...faq, ...community]: the questions in that order. */
 const faqSource = source("src/content/faq.ts");
 const FAQ_QUESTIONS = [
-  ...[...faqSource.slice(faqSource.indexOf("export const faq: FaqItem[]")).matchAll(/\n    q: "((?:[^"\\]|\\.)*)"/g)].map(
-    (m) => JSON.parse(`"${m[1]}"`),
-  ),
+  ...[
+    ...faqSource
+      .slice(faqSource.indexOf("export const faq: FaqItem[]"))
+      .matchAll(/\n    q: "((?:[^"\\]|\\.)*)"/g),
+  ].map((m) => JSON.parse(`"${m[1]}"`)),
   ...JSON.parse(source("src/content/faq-community.json")).map((item) => item.q),
 ];
 
@@ -115,7 +117,9 @@ const decode = (text) =>
     .replace(/&amp;/g, "&");
 
 const attrs = (tag) =>
-  Object.fromEntries([...tag.matchAll(/([a-zA-Z:-]+)="([^"]*)"/g)].map((m) => [m[1].toLowerCase(), decode(m[2])]));
+  Object.fromEntries(
+    [...tag.matchAll(/([a-zA-Z:-]+)="([^"]*)"/g)].map((m) => [m[1].toLowerCase(), decode(m[2])]),
+  );
 
 /** Every built page, keyed by its address path ("/", "/about/", ...). */
 function readPages() {
@@ -138,10 +142,11 @@ function readPage(file) {
   const html = readFileSync(file, "utf8");
   const head = html.slice(0, html.indexOf("</head>"));
   const meta = [...head.matchAll(/<meta\b[^>]*>/g)].map((m) => attrs(m[0]));
-  const metaAll = (key) => meta.filter((m) => m.name === key || m.property === key).map((m) => m.content);
-  const ld = [...html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map(
-    (m) => m[1],
-  );
+  const metaAll = (key) =>
+    meta.filter((m) => m.name === key || m.property === key).map((m) => m.content);
+  const ld = [
+    ...html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g),
+  ].map((m) => m[1]);
   return {
     html,
     titles: [...head.matchAll(/<title>([\s\S]*?)<\/title>/g)].map((m) => decode(m[1])),
@@ -161,7 +166,10 @@ const address = (path) => `${ORIGIN}${path}`;
 const parsedLd = (page) => page.ldRaw.map((raw) => JSON.parse(raw));
 const ofType = (page, type) => parsedLd(page).filter((block) => block["@type"] === type);
 
-assert.ok(existsSync(join(DIR, "index.html")), `No build at ${DIR}: run the static build and postbuild first.`);
+assert.ok(
+  existsSync(join(DIR, "index.html")),
+  `No build at ${DIR}: run the static build and postbuild first.`,
+);
 assert.ok(ORIGIN, "src/lib/seo.ts no longer declares siteOrigin");
 const PAGES = readPages();
 const ROLE_IDS = Object.keys(ROLE_H1);
@@ -176,7 +184,9 @@ describe("the sources this test reads", () => {
 });
 
 describe("A1 the sitemap", () => {
-  const cname = existsSync(join(DIR, "CNAME")) ? readFileSync(join(DIR, "CNAME"), "utf8").trim() : "";
+  const cname = existsSync(join(DIR, "CNAME"))
+    ? readFileSync(join(DIR, "CNAME"), "utf8").trim()
+    : "";
   const servedAtRoot = !BASE && cname;
 
   test("is named in robots.txt", () => {
@@ -186,7 +196,11 @@ describe("A1 the sitemap", () => {
 
   test("lists every built page exactly once, in the address form", (t) => {
     if (!servedAtRoot) {
-      assert.equal(existsSync(join(DIR, "sitemap.xml")), false, "a project-page build must not ship a sitemap");
+      assert.equal(
+        existsSync(join(DIR, "sitemap.xml")),
+        false,
+        "a project-page build must not ship a sitemap",
+      );
       t.skip(`not a domain-root build (BASE_PATH "${BASE || "/"}", CNAME "${cname}")`);
       return;
     }
@@ -240,7 +254,10 @@ describe("A3 structured data", () => {
       assert.ok(org.address?.streetAddress, "no registered office");
       assert.equal(org.sameAs, undefined, "sameAs is held until the social pages are confirmed");
       assert.ok(org.logo.startsWith(`${ORIGIN}/`), "logo is not absolute");
-      assert.ok(existsSync(join(DIR, org.logo.slice(ORIGIN.length))), `logo ${org.logo} is not in the build`);
+      assert.ok(
+        existsSync(join(DIR, org.logo.slice(ORIGIN.length))),
+        `logo ${org.logo} is not in the build`,
+      );
       assert.equal(site?.url, address("/"));
     });
 
@@ -270,14 +287,18 @@ describe("A3 structured data", () => {
     const [faq, ...more] = ofType(page, "FAQPage");
     assert.equal(more.length, 0);
     assert.ok(faq, "no FAQPage block on /faqs");
-    assert.equal(faq.mainEntity.length, FAQ_QUESTIONS.length, "not one entry per published question");
+    assert.equal(
+      faq.mainEntity.length,
+      FAQ_QUESTIONS.length,
+      "not one entry per published question",
+    );
     assert.deepEqual(
       faq.mainEntity.map((q) => q.name),
       FAQ_QUESTIONS,
     );
-    const shown = [...page.html.matchAll(/<summary class="faq-summary"><span>([\s\S]*?)<\/span>/g)].map((m) =>
-      decode(m[1]),
-    );
+    const shown = [
+      ...page.html.matchAll(/<summary class="faq-summary"><span>([\s\S]*?)<\/span>/g),
+    ].map((m) => decode(m[1]));
     assert.deepEqual(shown, FAQ_QUESTIONS, "the page lists other questions than the data");
     for (const entry of faq.mainEntity) {
       assert.equal(entry.acceptedAnswer?.["@type"], "Answer");
