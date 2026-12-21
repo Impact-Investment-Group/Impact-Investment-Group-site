@@ -239,6 +239,15 @@ jobs:
           BASE_PATH: ${{ steps.base.outputs.value }}
         run: node scripts/pages-postbuild.mjs dist/client
 
+      # Wave 1515: the sitemap, each page's canonical link and og:url, its
+      # structured data, titles, share card and register headings, read off the
+      # built files. Historical content predates these, like the Buddy rig.
+      - name: Check the search basics in the build
+        if: inputs.source_ref == ''
+        env:
+          BASE_PATH: ${{ steps.base.outputs.value }}
+        run: node --test scripts/search-basics.test.mjs
+
       # GitHub strips the custom domain on every Actions deploy unless the
       # CNAME travels in the artifact. Vite copies public/ into the output, so
       # this asserts it arrived rather than trusting that it did.
@@ -322,6 +331,12 @@ jobs:
         env:
           BASE_PATH: ${{ needs.build.outputs.base }}
         run: node scripts/pages-postbuild.mjs dist/client
+
+      - name: Check the search basics in the build
+        if: env.SKIP_CHECK != 'true' && inputs.source_ref == ''
+        env:
+          BASE_PATH: ${{ needs.build.outputs.base }}
+        run: node --test scripts/search-basics.test.mjs
 
       # The official image carries all three browsers and their system
       # dependencies, avoiding apt mirror outages on fresh hosted runners.
