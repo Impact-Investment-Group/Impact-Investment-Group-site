@@ -45,10 +45,10 @@ export const Route = createFileRoute("/contact")({
       },
       { property: "og:type", content: "website" },
       ogUrl("/contact"),
-      ldJson(breadcrumbLd({ name: "Contact Us", path: "/contact" })),
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [canonicalLink("/contact")],
+    scripts: [ldJson(breadcrumbLd({ name: "Contact Us", path: "/contact" }))],
   }),
 });
 

@@ -41,10 +41,10 @@ export const Route = createFileRoute("/platform")({
       },
       { property: "og:type", content: "article" },
       ogUrl("/platform"),
-      ldJson(breadcrumbLd({ name: "Our Services", path: "/platform" })),
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [canonicalLink("/platform")],
+    scripts: [ldJson(breadcrumbLd({ name: "Our Services", path: "/platform" }))],
   }),
 });
 

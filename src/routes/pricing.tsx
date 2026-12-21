@@ -17,9 +17,9 @@ export const Route = createFileRoute("/pricing")({
           "Our pricing is coming soon. Impact Investment Group is committed to transparent prices, clear inclusions and explaining additional costs before you decide.",
       },
       ogUrl("/pricing"),
-      ldJson(breadcrumbLd({ name: "Pricing", path: "/pricing" })),
     ],
     links: [canonicalLink("/pricing")],
+    scripts: [ldJson(breadcrumbLd({ name: "Pricing", path: "/pricing" }))],
   }),
 });
 

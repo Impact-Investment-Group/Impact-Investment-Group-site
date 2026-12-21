@@ -33,10 +33,10 @@ export const Route = createFileRoute("/register/")({
       { property: "og:description", content: pickerContent.lede },
       { property: "og:type", content: "website" },
       ogUrl("/register"),
-      ldJson(breadcrumbLd({ name: registerRoute.label, path: registerRoute.to })),
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [canonicalLink("/register")],
+    scripts: [ldJson(breadcrumbLd({ name: registerRoute.label, path: registerRoute.to }))],
   }),
 });
 

@@ -57,8 +57,8 @@ export const shareImageMeta = [
  * STRUCTURED DATA (JSON-LD). Every value comes from an existing content file:
  * the company record from content/legal.ts (read off Companies House), the
  * questions and answers from content/published-faq.ts, the breadcrumb names
- * from the nav labels and page content. The router serialises each block and
- * escapes `<`, `>` and `&`, so no value can close the script tag.
+ * from the nav labels and page content. `ldJson` below serialises each block
+ * and escapes `<`, `>` and `&`, so no value can close the script tag.
  *
  * TODO(owner): no `sameAs`. The Instagram and Facebook pages in content/site.ts
  * were not confirmed as the company's own, so they are not claimed here.
@@ -122,7 +122,17 @@ export function breadcrumbLd(...crumbs: Crumb[]) {
   };
 }
 
-/** One JSON-LD block as a head `meta` entry; the router writes the script tag. */
-export function ldJson<T>(value: T) {
-  return { "script:ld+json": value };
+/**
+ * One JSON-LD block as an entry of a route head's `scripts` list.
+ *
+ * `<`, `>` and `&` become JSON unicode escapes, so no value (a question, a
+ * name) can close the script tag or open another; JSON.parse reads them back
+ * as the same characters. U+2028 and U+2029 are escaped for older parsers.
+ */
+export function ldJson(value: object) {
+  const json = JSON.stringify(value).replace(
+    /[<>&\u2028\u2029]/g,
+    (ch) => `\\u${ch.charCodeAt(0).toString(16).padStart(4, "0")}`,
+  );
+  return { type: "application/ld+json", children: json };
 }

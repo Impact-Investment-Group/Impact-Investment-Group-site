@@ -122,8 +122,6 @@ export const Route = createRootRoute({
          own og:image overrides this one, because the router keeps the
          deepest route's value for each name or property. */
       ...shareImageMeta,
-      ldJson(organizationLd),
-      ldJson(websiteLd),
       /* Follows the HEADER ground, which is what sits under the browser's
          own bar. Navy here on a white header put a dark strip above the page
          on Android and in installed PWAs. */
@@ -145,6 +143,8 @@ export const Route = createRootRoute({
         crossOrigin: "anonymous" as const,
       })),
     ],
+    /* Wave 1515: who runs the site, on every page. */
+    scripts: [ldJson(organizationLd), ldJson(websiteLd)],
   }),
 
   shellComponent: RootShell,

@@ -27,10 +27,10 @@ export const Route = createFileRoute("/solutions")({
       { property: "og:description", content: solutionHero.lead },
       { property: "og:type", content: "article" },
       ogUrl("/solutions"),
-      ldJson(breadcrumbLd({ name: "Our approach", path: "/solutions" })),
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [canonicalLink("/solutions")],
+    scripts: [ldJson(breadcrumbLd({ name: "Our approach", path: "/solutions" }))],
   }),
 });
 

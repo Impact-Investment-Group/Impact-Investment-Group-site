@@ -17,9 +17,9 @@ export const Route = createFileRoute("/partner-with-developer")({
       { property: "og:title", content: `${profile.searchTitle} | Impact Investment Group` },
       { property: "og:description", content: profile.searchDescription },
       ogUrl(profile.path),
-      ldJson(breadcrumbLd({ name: profile.label, path: profile.path })),
     ],
     links: [canonicalLink(profile.path)],
+    scripts: [ldJson(breadcrumbLd({ name: profile.label, path: profile.path }))],
   }),
 });
 

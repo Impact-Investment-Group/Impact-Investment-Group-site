@@ -80,10 +80,10 @@ export const Route = createFileRoute("/legal")({
       { property: "og:description", content: description },
       { property: "og:type", content: "website" },
       ogUrl("/legal"),
-      ldJson(breadcrumbLd({ name: "Legal", path: "/legal" })),
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [canonicalLink("/legal")],
+    scripts: [ldJson(breadcrumbLd({ name: "Legal", path: "/legal" }))],
   }),
 });
 

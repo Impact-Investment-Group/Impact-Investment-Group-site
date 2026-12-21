@@ -25,9 +25,9 @@ function partnerHead(label: string, searchTitle: string, description: string, pa
       { property: "og:description", content: description },
       { property: "og:type", content: "article" },
       ogUrl(path),
-      ldJson(breadcrumbLd({ name: label, path })),
     ],
     links: [canonicalLink(path)],
+    scripts: [ldJson(breadcrumbLd({ name: label, path }))],
   };
 }
 

@@ -16,9 +16,9 @@ export const Route = createFileRoute("/partners")({
       { property: "og:title", content: title },
       { property: "og:description", content: description },
       ogUrl("/partners"),
-      ldJson(breadcrumbLd({ name: "Partners", path: "/partners" })),
     ],
     links: [canonicalLink("/partners")],
+    scripts: [ldJson(breadcrumbLd({ name: "Partners", path: "/partners" }))],
   }),
 });
 

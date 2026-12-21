@@ -18,11 +18,13 @@ export const Route = createFileRoute("/faqs")({
           "Find answers about Impact Investment Group, supported housing and working together, or ask the team a new question.",
       },
       ogUrl("/faqs"),
+    ],
+    links: [canonicalLink("/faqs")],
+    scripts: [
       ldJson(breadcrumbLd({ name: "FAQs", path: "/faqs" })),
       // The same questions and answers the page lists, from the same array.
       ldJson(faqPageLd(publishedFaq)),
     ],
-    links: [canonicalLink("/faqs")],
   }),
 });
 

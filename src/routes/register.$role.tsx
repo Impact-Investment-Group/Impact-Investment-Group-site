@@ -35,15 +35,17 @@ export const Route = createFileRoute("/register/$role")({
         { property: "og:description", content: role.metaDescription },
         { property: "og:type", content: "website" },
         ogUrl(path),
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+      links: [canonicalLink(path)],
+      scripts: [
         ldJson(
           breadcrumbLd(
             { name: registerRoute.label, path: registerRoute.to },
             { name: role.label, path },
           ),
         ),
-        { name: "twitter:card", content: "summary_large_image" },
       ],
-      links: [canonicalLink(path)],
     };
   },
 });
