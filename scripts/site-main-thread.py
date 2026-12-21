@@ -1,4 +1,4 @@
-"""Wave 1516 ratchet: a settled page leaves the browser's main thread quiet.
+"""Wave 1516 ratchet: on a software renderer a settled page draws no Buddy frames.
 
 Google's PageSpeed lab has no graphics card. There, Buddy's WebGL frames were
 drawn in software and copied back on the main thread, and his idle loop asked
@@ -8,15 +8,18 @@ of blocking time in the lab). The homepage hid it: its corner has no clear
 space, so Buddy is hidden there and does not draw.
 
 This check runs Chromium the way the other browser checks do (SwiftShader, no
-graphics card), lets each page settle with no input, and measures the share of
-a quiet window the main thread spends running tasks, from the Chrome DevTools
-Protocol's own task clock (Performance.getMetrics TaskDuration), not from
-long-task entries, so a run of 40 ms frames cannot slip under it.
+graphics card), lets each page settle with no input, and counts the frames
+Buddy draws over a quiet window (each frame clears his WebGL canvas once), so
+it asserts the behaviour, not a timing. It counts frames, not time, because
+the cost is machine-dependent: on 21 Dec 2026 the CI container read 3% busy
+with Buddy moving, where this box and Google's lab read about 100%.
 
-Broken, the share is about 1.0; fixed, about 0.0. The ceiling sits far from
-both. A control run lets Buddy move on the same software renderer, as the
-Buddy checks do, and must see the fault, so a green result cannot come from an
-instrument that sees nothing.
+Fixed, Buddy draws no frames once settled; broken, he draws every animation
+frame. A control run lets Buddy move on the same software renderer, as the
+Buddy checks do, and must count many frames, so a green result cannot come
+from a counter that sees nothing. The main thread's busy share (DevTools task
+clock) is still printed, and still capped, as it catches the fault cheaply on a
+machine where software frames are slow.
 """
 import argparse
 import functools
@@ -40,8 +43,12 @@ SETTLE_SECONDS = 3
 WINDOW_SECONDS = 4
 # Measured at wave 1516 on a two-core box: about 1.0 broken, 0.000 fixed.
 QUIET_CEILING = 0.10
-# The control (Buddy moving in software) must be at least this busy.
-CONTROL_FLOOR = 0.30
+# Frames Buddy may draw in the quiet window once settled: one late redraw (a
+# resize or placement change) either side. Fixed reads 0; broken reads dozens.
+QUIET_FRAMES = 2
+# Frames the control must count in the window with Buddy moving (about 60 on a
+# two-core box at about 100% busy; a fast runner draws more, not fewer).
+CONTROL_FRAMES = 20
 CONTROL = ("/about/", 1280)
 
 
@@ -62,6 +69,19 @@ LONG_TASKS = """(() => {
   } catch (error) {}
 })()"""
 SOFTWARE_MOTION = "window.__buddySoftwareMotion = true;"
+# Each Buddy frame clears his canvas once (renderBuddyProjection), as
+# site-buddy.py's __buddyDraws counts them.
+BUDDY_FRAMES = """(() => {
+  window.__buddyFrames = 0;
+  for (const Context of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) {
+    if (!Context) continue;
+    const clear = Context.prototype.clear;
+    Context.prototype.clear = function (...args) {
+      if (this.canvas && this.canvas.closest && this.canvas.closest('[data-buddy-form]')) window.__buddyFrames++;
+      return clear.apply(this, args);
+    };
+  }
+})()"""
 
 
 def task_seconds(session):
@@ -76,6 +96,7 @@ def measure(browser, path, width, control=False):
     # Same origin only: nothing leaves the runner.
     context.route("**/*", lambda route: route.continue_() if route.request.url.startswith(BASE) else route.abort())
     context.add_init_script(LONG_TASKS)
+    context.add_init_script(BUDDY_FRAMES)
     if control:
         context.add_init_script(SOFTWARE_MOTION)
     page = context.new_page()
@@ -93,7 +114,9 @@ def measure(browser, path, width, control=False):
             timeout=45000)
         page.wait_for_timeout(SETTLE_SECONDS * 1000)
         start_task, start_wall = task_seconds(session), page.evaluate("performance.now()")
+        start_frames = page.evaluate("window.__buddyFrames")
         page.wait_for_timeout(WINDOW_SECONDS * 1000)
+        stop_frames = page.evaluate("window.__buddyFrames")
         stop_task, stop_wall = task_seconds(session), page.evaluate("performance.now()")
         wall = (stop_wall - start_wall) / 1000
         buddy = page.evaluate("""() => { const n = document.querySelector('[data-buddy-form]');
@@ -104,6 +127,8 @@ def measure(browser, path, width, control=False):
         window_start = start_wall
         row = {
             "path": path, "width": width, "control": control,
+            "quiet_buddy_frames": stop_frames - start_frames,
+            "buddy_frames_before_window": start_frames,
             "quiet_busy_share": round((stop_task - start_task) / wall, 3),
             "quiet_window_s": round(wall, 2),
             "quiet_long_tasks_ms": round(sum(d for s, d in long_tasks if s >= window_start)),
@@ -137,6 +162,9 @@ try:
                     failures.append(f"{where}: page errors {row['errors']}")
                 if row["buddy"]["status"] != "ready":
                     failures.append(f"{where}: Buddy's renderer did not load ({row['buddy']}), so this check proved nothing")
+                if row["quiet_buddy_frames"] > QUIET_FRAMES:
+                    failures.append(f"{where}: Buddy drew {row['quiet_buddy_frames']} frames over {WINDOW_SECONDS} s after the page "
+                                    f"settled on a software renderer (at most {QUIET_FRAMES}). Buddy: {row['buddy']}")
                 if row["quiet_busy_share"] > QUIET_CEILING:
                     failures.append(f"{where}: the main thread was {row['quiet_busy_share']:.0%} busy over {WINDOW_SECONDS} s "
                                     f"after the page settled (ceiling {QUIET_CEILING:.0%}). Buddy: {row['buddy']}")
@@ -148,17 +176,17 @@ try:
         if control:
             rows.append(control)
             print(json.dumps(control), flush=True)
-        if control and (control["buddy"]["motion"] != "on" or control["quiet_busy_share"] < CONTROL_FLOOR):
-            failures.append(f"control: with Buddy moving in software on {CONTROL[0]} at {CONTROL[1]} the main thread was "
-                            f"{control['quiet_busy_share']:.0%} busy (floor {CONTROL_FLOOR:.0%}), motion "
-                            f"{control['buddy']['motion']}; the instrument may not see the fault here")
+        if control and (control["buddy"]["motion"] != "on" or control["quiet_buddy_frames"] < CONTROL_FRAMES):
+            failures.append(f"control: with Buddy moving in software on {CONTROL[0]} at {CONTROL[1]} the counter saw "
+                            f"{control['quiet_buddy_frames']} frames (floor {CONTROL_FRAMES}), motion "
+                            f"{control['buddy']['motion']}; the counter may not see his frames here")
         browser.close()
 except Exception as error:  # noqa: BLE001 - reported, then failed
     failures.append(f"suite: {error}")
 finally:
     server.shutdown()
 
-report = {"ceiling": QUIET_CEILING, "control_floor": CONTROL_FLOOR, "settle_s": SETTLE_SECONDS,
+report = {"ceiling": QUIET_CEILING, "quiet_frames": QUIET_FRAMES, "control_frames": CONTROL_FRAMES, "settle_s": SETTLE_SECONDS,
           "window_s": WINDOW_SECONDS, "seconds": round(time.time() - started), "pages": rows, "failures": failures}
 (ARGS.output / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
 for failure in failures:

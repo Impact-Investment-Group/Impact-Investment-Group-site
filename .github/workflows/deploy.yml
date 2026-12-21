@@ -378,7 +378,8 @@ jobs:
         run: docker exec site-browser-checks python scripts/wave921-ecosystem.py
 
       # Wave 1516: with no graphics card (as in Google's PageSpeed lab) a
-      # settled page must leave the main thread quiet. In this job because it
+      # settled page must draw no Buddy frames. Counted, not timed: this
+      # runner reads 3% busy where the lab reads 100%. In this job because it
       # is never skipped: a page-only change can put Buddy back in a corner.
       # Historical content predates the fix, like the Buddy placement check.
       - name: Check settled pages leave the main thread quiet
