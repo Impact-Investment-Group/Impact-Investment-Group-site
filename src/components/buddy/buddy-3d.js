@@ -9,7 +9,7 @@ import {
 } from "ogl";
 import { hologramMaterial } from "./buddy-3d-material.js";
 import { sampleBuddyBuild } from "./buddy-3d-build.js";
-import { rendersInSoftware } from "./buddy-software-render.js";
+import { rendersInSoftware, softwareMotionAllowed } from "./buddy-software-render.js";
 
 export const BUDDY_FORM_CHANGE_MS = 3200;
 export const BUDDY_MODEL_URL = "/images/buddy/3d/buddy.glb";
@@ -489,10 +489,15 @@ export async function createBuddyRenderer(canvas, library) {
       camera.perspective({ aspect: width / height });
     }
     resize(400, 400, 1);
+    const software = rendersInSoftware(gl);
     return {
       canvas,
-      // Wave 1516: no graphics card, so each frame costs the main thread.
-      software: rendersInSoftware(gl),
+      // Wave 1516: no graphics card, so each frame costs the main thread and
+      // Buddy holds still between changes, unless a browser check keeps his
+      // motion. Decided here, in the lazy chunk, to keep the page's own
+      // JavaScript within its byte allowance.
+      software,
+      holdStill: software && !softwareMotionAllowed(globalThis),
       resize,
       metrics({ form = "property", size = 192, inspect } = {}) {
         resetProbe();

@@ -22,6 +22,8 @@ export interface BuddyRenderer {
   canvas: HTMLCanvasElement;
   /** Wave 1516: the WebGL renderer draws in software (no graphics card). */
   software: boolean;
+  /** Wave 1516: draw only on change, as for reduced motion (software, no check opt-in). */
+  holdStill: boolean;
   resize(width: number, height: number, dpr?: number): void;
   draw(options?: DrawOptions): void;
   metrics(options?: { form?: Form; size?: number; inspect?: Inspect }): {

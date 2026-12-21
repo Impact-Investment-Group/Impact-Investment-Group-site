@@ -91,20 +91,23 @@ test("the renderer reports it and the controller holds Buddy still on it", () =>
     new URL("../src/components/buddy/buddy-3d.js", import.meta.url),
     "utf8",
   );
-  assert.match(renderer, /software: rendersInSoftware\(gl\)/);
+  assert.match(renderer, /const software = rendersInSoftware\(gl\);/);
+  assert.match(renderer, /holdStill: software && !softwareMotionAllowed\(globalThis\),/);
   const controller = readFileSync(
     new URL("../src/components/buddy/buddy-3d-controller.tsx", import.meta.url),
     "utf8",
   );
   assert.match(
     controller,
-    /function holdsStill\(next: Options\) \{\n\s+return reduced\.matches \|\| !next\.animated \|\| softwareStill\(\);/,
+    /function holdsStill\(next: Options\) \{\n\s+return reduced\.matches \|\| !next\.animated \|\| Boolean\(renderer\?\.holdStill\);/,
   );
   assert.match(
     controller,
     /function canMove\(\) \{\n\s+return !holdsStill\(options\) && inActiveViewport\(\);/,
   );
-  // Every path that starts motion goes through holdsStill.
+  // Every path that starts motion goes through holdsStill, and the page's own
+  // bundle does not carry the renderer name test (the byte allowance).
+  assert.doesNotMatch(controller, /buddy-software-render/);
   assert.equal(
     (controller.match(/reduced\.matches \|\| !(next|options)\.animated/g) || []).length,
     1,
