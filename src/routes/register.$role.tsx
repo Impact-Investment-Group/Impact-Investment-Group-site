@@ -1,6 +1,8 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 
 import { RegisterPage } from "@/components/register/register-page";
+import { registerRoute } from "@/content/site";
+import { breadcrumbLd, canonicalLink, ldJson, ogUrl } from "@/lib/seo";
 
 /**
  * /register/<role>: the one register page with that role already chosen
@@ -32,10 +34,16 @@ export const Route = createFileRoute("/register/$role")({
         { property: "og:title", content: title },
         { property: "og:description", content: role.metaDescription },
         { property: "og:type", content: "website" },
-        { property: "og:url", content: path },
+        ogUrl(path),
+        ldJson(
+          breadcrumbLd(
+            { name: registerRoute.label, path: registerRoute.to },
+            { name: role.label, path },
+          ),
+        ),
         { name: "twitter:card", content: "summary_large_image" },
       ],
-      links: [{ rel: "canonical", href: path }],
+      links: [canonicalLink(path)],
     };
   },
 });

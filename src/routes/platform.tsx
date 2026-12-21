@@ -21,6 +21,7 @@ import "./editorial-friendly.css";
 import "@/components/editorial/story-lead.css";
 import { PlatformGuides } from "@/components/services/platform-guides";
 import { BuddyServices } from "@/components/buddy/buddy-services";
+import { breadcrumbLd, canonicalLink, ldJson, ogUrl } from "@/lib/seo";
 
 export const Route = createFileRoute("/platform")({
   component: ServicesPage,
@@ -39,10 +40,11 @@ export const Route = createFileRoute("/platform")({
           "Property sourcing, housing management and partner workflows. Choose your role to see the platform and learn the next steps.",
       },
       { property: "og:type", content: "article" },
-      { property: "og:url", content: "/platform" },
+      ogUrl("/platform"),
+      ldJson(breadcrumbLd({ name: "Our Services", path: "/platform" })),
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: "/platform" }],
+    links: [canonicalLink("/platform")],
   }),
 });
 

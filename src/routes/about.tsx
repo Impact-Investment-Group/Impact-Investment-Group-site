@@ -22,6 +22,7 @@ import {
 import "@/components/about/about-story.css";
 import "@/components/editorial/story-lead.css";
 import { intrinsic, variantSrcSet } from "@/lib/responsive-image";
+import { breadcrumbLd, canonicalLink, ldJson, ogUrl } from "@/lib/seo";
 
 export const Route = createFileRoute("/about")({
   component: AboutPage,
@@ -40,10 +41,11 @@ export const Route = createFileRoute("/about")({
           "Meet our team, understand why we exist and see how our housing, investment, care and support network works.",
       },
       { property: "og:type", content: "article" },
-      { property: "og:url", content: "/about" },
+      ogUrl("/about"),
+      ldJson(breadcrumbLd({ name: "About Us", path: "/about" })),
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: "/about" }],
+    links: [canonicalLink("/about")],
   }),
 });
 

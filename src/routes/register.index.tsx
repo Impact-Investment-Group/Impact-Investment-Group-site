@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { RegisterPage } from "@/components/register/register-page";
 import { pickerContent } from "@/content/audiences";
+import { registerRoute } from "@/content/site";
+import { breadcrumbLd, canonicalLink, ldJson, ogUrl } from "@/lib/seo";
 
 /**
  * /register: the one register page with no role chosen yet (wave 1363). The
@@ -30,10 +32,11 @@ export const Route = createFileRoute("/register/")({
       },
       { property: "og:description", content: pickerContent.lede },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "/register" },
+      ogUrl("/register"),
+      ldJson(breadcrumbLd({ name: registerRoute.label, path: registerRoute.to })),
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: "/register" }],
+    links: [canonicalLink("/register")],
   }),
 });
 

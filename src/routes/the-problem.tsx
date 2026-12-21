@@ -3,6 +3,7 @@ import { ArrowDown, ArrowRight, House, Users } from "lucide-react";
 import { BuddySlot } from "@/components/buddy/buddy-slot";
 import { impactSources, nationFigures, problemHero, problemSections } from "@/content/problem";
 import { variantSrcSet } from "@/lib/responsive-image";
+import { breadcrumbLd, canonicalLink, ldJson, ogUrl } from "@/lib/seo";
 import "./impact-evidence.css";
 
 const pageTitle = "Homelessness, housing and our impact | Impact Investment Group";
@@ -16,10 +17,11 @@ export const Route = createFileRoute("/the-problem")({
       { property: "og:title", content: pageTitle },
       { property: "og:description", content: problemHero.description },
       { property: "og:type", content: "article" },
-      { property: "og:url", content: "/the-problem" },
+      ogUrl("/the-problem"),
+      ldJson(breadcrumbLd({ name: "Housing need", path: "/the-problem" })),
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: "/the-problem" }],
+    links: [canonicalLink("/the-problem")],
   }),
 });
 

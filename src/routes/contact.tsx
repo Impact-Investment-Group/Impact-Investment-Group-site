@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { ContactLayout } from "@/components/contact/contact-layout";
 import { enquiryRouteIds, type EnquiryRouteId } from "@/content/contact";
 import { contactDetails } from "@/content/site";
+import { breadcrumbLd, canonicalLink, ldJson, ogUrl } from "@/lib/seo";
 
 type ContactSearch = { enquiry?: string; type?: string; role?: string };
 
@@ -43,10 +44,11 @@ export const Route = createFileRoute("/contact")({
         content: "Choose the right enquiry route and speak directly with the team.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "/contact" },
+      ogUrl("/contact"),
+      ldJson(breadcrumbLd({ name: "Contact Us", path: "/contact" })),
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: "/contact" }],
+    links: [canonicalLink("/contact")],
   }),
 });
 

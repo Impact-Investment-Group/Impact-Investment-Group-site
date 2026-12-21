@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PartnerPage } from "@/components/partners/partner-page";
 import { getPartnerSummary } from "@/content/partner-summaries";
+import { breadcrumbLd, canonicalLink, ldJson, ogUrl } from "@/lib/seo";
 
 const profile = getPartnerSummary("landlord");
 export const Route = createFileRoute("/partner-with-landlord")({
@@ -15,9 +16,10 @@ export const Route = createFileRoute("/partner-with-landlord")({
       { name: "description", content: profile.summary },
       { property: "og:title", content: "Partner with a Landlord — Impact Investment Group" },
       { property: "og:description", content: profile.summary },
-      { property: "og:url", content: profile.path },
+      ogUrl(profile.path),
+      ldJson(breadcrumbLd({ name: profile.label, path: profile.path })),
     ],
-    links: [{ rel: "canonical", href: profile.path }],
+    links: [canonicalLink(profile.path)],
   }),
 });
 

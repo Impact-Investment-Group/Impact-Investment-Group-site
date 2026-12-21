@@ -3,6 +3,7 @@ import { ArrowUpRight, BookOpen, ChevronDown, Clock3, Handshake } from "lucide-r
 import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/ui/reveal";
 import { pricing } from "@/content/pricing";
+import { breadcrumbLd, canonicalLink, ldJson, ogUrl } from "@/lib/seo";
 import "@/components/pricing/pricing.css";
 
 export const Route = createFileRoute("/pricing")({
@@ -15,8 +16,10 @@ export const Route = createFileRoute("/pricing")({
         content:
           "Our pricing is coming soon. Impact Investment Group is committed to transparent prices, clear inclusions and explaining additional costs before you decide.",
       },
+      ogUrl("/pricing"),
+      ldJson(breadcrumbLd({ name: "Pricing", path: "/pricing" })),
     ],
-    links: [{ rel: "canonical", href: "https://impactinvestmentgroup.co.uk/pricing" }],
+    links: [canonicalLink("/pricing")],
   }),
 });
 

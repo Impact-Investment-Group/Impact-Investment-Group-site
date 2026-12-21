@@ -15,6 +15,7 @@ import {
   policiesNote,
 } from "@/content/legal";
 import { trustRegistrations } from "@/content/site";
+import { breadcrumbLd, canonicalLink, ldJson, ogUrl } from "@/lib/seo";
 import "@/components/contact/legal-experience.css";
 
 /**
@@ -27,12 +28,9 @@ import "@/components/contact/legal-experience.css";
  * disclosure that some readers do not get. It is added to the prerender list
  * in `vite.config.ts`.
  *
- * ⚠ AND TO `sitemap[.]xml.ts`, WHICH DOES NOT CURRENTLY SHIP. That route is a
- * server handler, and the static build sets `nitro: false`, so no sitemap.xml
- * is emitted at all and `robots.txt` names none. Its `BASE_URL` is also still
- * "", so every `<loc>` would be relative and invalid if it did ship. That is a
- * pre-existing defect, not this wave's, and the entry is added so that /legal
- * is in it the day somebody fixes the route. See the wave 298 report.
+ * It is in the sitemap because it is built: since C-1218-2A the sitemap is
+ * written by scripts/pages-postbuild.mjs from the pages the build emits, and
+ * `robots.txt` names it.
  *
  * ⚠ EVERY VALUE ON THIS PAGE COMES FROM A REGISTER, NOT FROM COPY.
  * The company fields are read off Companies House (see content/legal.ts for
@@ -69,15 +67,9 @@ const description =
  * `og:url` is read out of context by crawlers that have no base to resolve
  * against at all.
  *
- * The origin is this repo's `public/CNAME`, which is what GitHub Pages serves
- * from. If the domain moves, that file and this constant move together.
- *
- * Every other route on this site still emits root-relative values here. That
- * is the same defect and it is not this wave's to fix; a small follow-up
- * should lift this constant somewhere shared and use it everywhere.
+ * C-1218-2A lifted the origin into src/lib/seo.ts, and every route now takes
+ * its canonical link and og:url from there, in the one address form.
  */
-const siteOrigin = "https://impactinvestmentgroup.co.uk";
-const canonical = `${siteOrigin}/legal`;
 
 export const Route = createFileRoute("/legal")({
   component: LegalPage,
@@ -88,10 +80,11 @@ export const Route = createFileRoute("/legal")({
       { property: "og:title", content: title },
       { property: "og:description", content: description },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: canonical },
+      ogUrl("/legal"),
+      ldJson(breadcrumbLd({ name: "Legal", path: "/legal" })),
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: canonical }],
+    links: [canonicalLink("/legal")],
   }),
 });
 

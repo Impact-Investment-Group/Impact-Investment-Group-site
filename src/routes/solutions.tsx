@@ -15,6 +15,7 @@ import {
 import { intrinsic, variantSrcSet } from "@/lib/responsive-image";
 import "./editorial-friendly.css";
 import "@/components/editorial/story-lead.css";
+import { breadcrumbLd, canonicalLink, ldJson, ogUrl } from "@/lib/seo";
 
 export const Route = createFileRoute("/solutions")({
   component: SolutionsPage,
@@ -25,10 +26,11 @@ export const Route = createFileRoute("/solutions")({
       { property: "og:title", content: "The Solution — Impact Investment Group" },
       { property: "og:description", content: solutionHero.lead },
       { property: "og:type", content: "article" },
-      { property: "og:url", content: "/solutions" },
+      ogUrl("/solutions"),
+      ldJson(breadcrumbLd({ name: "Our approach", path: "/solutions" })),
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: "/solutions" }],
+    links: [canonicalLink("/solutions")],
   }),
 });
 

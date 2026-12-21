@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { PartnerPage } from "@/components/partners/partner-page";
 import { InvestorContribution } from "@/components/partners/investor-contribution";
 import { getPartnerSummary } from "@/content/partner-summaries";
+import { breadcrumbLd, canonicalLink, ldJson, ogUrl } from "@/lib/seo";
 
 const profile = getPartnerSummary("investor");
 
@@ -22,9 +23,10 @@ function partnerHead(label: string, description: string, path: string) {
       { property: "og:title", content: `${label} partnerships | Impact Investment Group` },
       { property: "og:description", content: description },
       { property: "og:type", content: "article" },
-      { property: "og:url", content: path },
+      ogUrl(path),
+      ldJson(breadcrumbLd({ name: label, path })),
     ],
-    links: [{ rel: "canonical", href: path }],
+    links: [canonicalLink(path)],
   };
 }
 

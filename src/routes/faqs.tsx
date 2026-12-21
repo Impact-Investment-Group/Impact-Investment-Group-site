@@ -5,6 +5,7 @@ import { FaqList } from "@/components/faq/faq-list";
 import { AskQuestion } from "@/components/faq/ask-question";
 import { publishedFaq } from "@/content/published-faq";
 import { Button } from "@/components/ui/button";
+import { breadcrumbLd, canonicalLink, faqPageLd, ldJson, ogUrl } from "@/lib/seo";
 
 export const Route = createFileRoute("/faqs")({
   component: FaqPage,
@@ -16,8 +17,12 @@ export const Route = createFileRoute("/faqs")({
         content:
           "Find answers about Impact Investment Group, supported housing and working together, or ask the team a new question.",
       },
+      ogUrl("/faqs"),
+      ldJson(breadcrumbLd({ name: "FAQs", path: "/faqs" })),
+      // The same questions and answers the page lists, from the same array.
+      ldJson(faqPageLd(publishedFaq)),
     ],
-    links: [{ rel: "canonical", href: "https://impactinvestmentgroup.co.uk/faqs" }],
+    links: [canonicalLink("/faqs")],
   }),
 });
 
