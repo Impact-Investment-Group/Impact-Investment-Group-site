@@ -118,7 +118,7 @@ export const Route = createRootRoute({
       { property: "og:site_name", content: "Impact Investment Group" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      /* C-1218-2A: the share card on every page, once. A route that sets its
+      /* Wave 1515: the share card on every page, once. A route that sets its
          own og:image overrides this one, because the router keeps the
          deepest route's value for each name or property. */
       ...shareImageMeta,

@@ -28,7 +28,7 @@ import "@/components/contact/legal-experience.css";
  * disclosure that some readers do not get. It is added to the prerender list
  * in `vite.config.ts`.
  *
- * It is in the sitemap because it is built: since C-1218-2A the sitemap is
+ * It is in the sitemap because it is built: since wave 1515 the sitemap is
  * written by scripts/pages-postbuild.mjs from the pages the build emits, and
  * `robots.txt` names it.
  *
@@ -66,7 +66,7 @@ const description =
  * `og:url` is read out of context by crawlers that have no base to resolve
  * against at all.
  *
- * C-1218-2A lifted the origin into src/lib/seo.ts, and every route now takes
+ * Wave 1515 lifted the origin into src/lib/seo.ts, and every route now takes
  * its canonical link and og:url from there, in the one address form.
  */
 

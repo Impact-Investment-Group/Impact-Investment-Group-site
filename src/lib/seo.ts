@@ -1,6 +1,6 @@
 /**
  * What a search engine and a link preview read in each page's <head>: the one
- * address of a page, its share card and its structured data (C-1218-2A).
+ * address of a page, its share card and its structured data (wave 1515).
  *
  * THE ADDRESS FORM. GitHub Pages serves every page as a directory index, so
  * `/about/` answers 200 and `/about` answers 301 to it. The one true address
@@ -36,7 +36,7 @@ export function canonicalLink(path: string) {
 }
 
 /** The default share card, the same image the home page carried alone before
- *  C-1218-2A: absolute, 1200 by 630, under 300 KB (WhatsApp ignores a relative
+ *  wave 1515: absolute, 1200 by 630, under 300 KB (WhatsApp ignores a relative
  *  path and a larger file). In the root head, so every page has exactly one. */
 export const shareImage = {
   url: `${siteOrigin}/images/brand/og-default-20261124.png`,
