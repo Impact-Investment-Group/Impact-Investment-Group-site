@@ -225,7 +225,7 @@ jobs:
       # Historical content intentionally keeps its own earlier character rig.
       - name: Check Buddy wrist and animation continuity
         if: inputs.source_ref == ''
-        run: node --test scripts/buddy-engine.test.mjs scripts/buddy-placement.test.mjs scripts/buddy-ambient.test.mjs scripts/buddy-depth.test.mjs
+        run: node --test scripts/buddy-engine.test.mjs scripts/buddy-placement.test.mjs scripts/buddy-ambient.test.mjs scripts/buddy-depth.test.mjs scripts/buddy-software-render.test.mjs
 
       # STATIC_BUILD switches vite.config.ts to prerender with no Nitro server.
       - name: Build static site
@@ -376,6 +376,14 @@ jobs:
       - name: Check the interactive partner ecosystem
         if: ${{ !cancelled() && matrix.id == 'focused' && steps.browser_container.outcome == 'success' }}
         run: docker exec site-browser-checks python scripts/wave921-ecosystem.py
+
+      # Wave 1516: with no graphics card (as in Google's PageSpeed lab) a
+      # settled page must leave the main thread quiet. In this job because it
+      # is never skipped: a page-only change can put Buddy back in a corner.
+      # Historical content predates the fix, like the Buddy placement check.
+      - name: Check settled pages leave the main thread quiet
+        if: ${{ !cancelled() && matrix.id == 'focused' && steps.browser_container.outcome == 'success' && inputs.source_ref == '' }}
+        run: docker exec site-browser-checks python scripts/site-main-thread.py
 
       # --- journeys
       - name: Check every page and interactive journeys

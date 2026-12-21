@@ -47,7 +47,11 @@ CHAT_COPY_ALLOWED = {
     "questions": ["How do you source properties?", "Who do you work with?", "How can I get started?"],
 }
 CORS = {"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Allow-Methods": "GET, POST, OPTIONS"}
+# Wave 1516: this runner has no graphics card, and there Buddy now holds still
+# between changes. These journeys guard what a visitor with a graphics card
+# sees, so they keep his motion. scripts/site-main-thread.py checks the still.
 INIT = """(() => {
+  window.__buddySoftwareMotion = true;
   window.__buddyDraws = 0;
   window.__buddyShowcaseDraws = 0;
   window.__buddyAmbientDraws = 0;

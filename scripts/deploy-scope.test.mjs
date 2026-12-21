@@ -21,6 +21,8 @@ test("a Buddy file runs the Buddy checks, wherever it lives", () => {
     "public/images/buddy/3d/property.png",
     "scripts/site-buddy.py",
     "src/content/Buddy-lines.ts",
+    "src/components/buddy/buddy-software-render.js",
+    "scripts/buddy-software-render.test.mjs",
   ]) {
     assert.equal(decideScope(["src/content/site.ts", file]).buddy, true, file);
   }
@@ -33,6 +35,7 @@ test("a shared file runs the Buddy checks", () => {
     "vite.config.ts",
     ".github/workflows/deploy.yml",
     "scripts/wave412-screenshots.py",
+    "scripts/site-main-thread.py",
     "src/styles.css",
     "src/router.tsx",
     "src/routes/__root.tsx",
