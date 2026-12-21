@@ -238,7 +238,8 @@ describe("A3 structured data", () => {
     test(`${path} carries parseable blocks that cannot close their script tag`, () => {
       assert.ok(page.ldRaw.length >= 2, "expected at least Organization and WebSite");
       for (const raw of page.ldRaw) {
-        assert.ok(!raw.includes("<"), "a raw < inside a JSON-LD block could end the script tag");
+        // seo.ts escapes all three; a raw < is the one that could end the tag.
+        assert.ok(!/[<>&]/.test(raw), "a raw <, > or & inside a JSON-LD block");
         assert.doesNotThrow(() => JSON.parse(raw));
       }
     });
