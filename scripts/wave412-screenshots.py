@@ -1112,6 +1112,16 @@ def measure_viewports(page, nodes):
               } catch { /* Missing selectors are reported by the pixel reader. */ }
               await document.fonts.ready;
               await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+              // Wave 1516: the scroll can send Buddy flying to a new slot
+              // across the element. Read once he has landed (at most 4 s),
+              // not during the flight: a busy page used to hide this race.
+              const actor = document.querySelector('[data-buddy-actor]');
+              const until = performance.now() + 4000;
+              let still = 0;
+              while (actor && still < 2 && performance.now() < until) {
+                await new Promise(done => requestAnimationFrame(done));
+                still = actor.dataset.buddyTravelling === 'true' ? 0 : still + 1;
+              }
             }""", first)
             for attempt in range(3):
                 candidates = page.evaluate(READ_CONTRAST_NODES, pending)
