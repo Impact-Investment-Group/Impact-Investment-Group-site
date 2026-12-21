@@ -57,10 +57,18 @@
   min-width: 0;
 }
 
+/* The heading is sized off its own column as well as the viewport, so the
+   longest word ("homelessness," measures 5.9em in Barlow here) always fits
+   whole. Without the column cap, wide screens broke it as "homelessnes / s,". */
+.home-opening__copy {
+  container-type: inline-size;
+}
+
 .home-opening__copy h1 {
   margin: 0;
   font-family: var(--font-heading);
   font-size: clamp(3.15rem, 6.55vw, 6.35rem);
+  font-size: max(2.25rem, min(clamp(3.15rem, 6.55vw, 6.35rem), 16cqi));
   font-weight: 700;
   line-height: 0.99;
   letter-spacing: -0.054em;
