@@ -25,7 +25,11 @@ const source = (path) => readFileSync(join(ROOT, path), "utf8");
 /* ── What the pages should say, from the sources ─────────────────────────── */
 
 const ORIGIN = source("src/lib/seo.ts").match(/export const siteOrigin = "([^"]+)"/)?.[1];
-const SHARE_IMAGE = `${ORIGIN}/images/brand/og-default-20261124.png`;
+/** The share card's address, as seo.ts declares it, so a new card file is no failure. */
+const SHARE_IMAGE = source("src/lib/seo.ts")
+  .match(/export const shareImage = \{\s*url: `\$\{siteOrigin\}(\/[^`]+)`/)
+  ?.slice(1)
+  .map((path) => `${ORIGIN}${path}`)[0];
 
 const legal = source("src/content/legal.ts");
 const COMPANY_NAME = legal.match(/export const companyRecord = \{\s*name: "([^"]+)"/)?.[1];
@@ -35,13 +39,61 @@ const PICKER_H1 = source("src/content/audiences.ts").match(
   /export const pickerContent = \{[^}]*?h1: "([^"]+)"/s,
 )?.[1];
 
+/**
+ * The top-level text of each object in the array that follows `marker`, with
+ * comments, strings' insides kept, and every nested object or array dropped,
+ * so a role's own `id:` and `h1:` are read in any order and at any indent,
+ * and a question's nested `id:` is never mistaken for the role's.
+ */
+function topLevelBlocks(text, marker) {
+  // The array's own bracket, after "=", not the one in a type annotation.
+  const start = text.indexOf("= [", text.indexOf(marker)) + 2;
+  const blocks = [];
+  let depth = 0;
+  let block = "";
+  for (let i = start + 1; i < text.length; i += 1) {
+    const ch = text[i];
+    if (ch === "/" && text[i + 1] === "/") {
+      i = text.indexOf("\n", i) - 1;
+      continue;
+    }
+    if (ch === "/" && text[i + 1] === "*") {
+      i = text.indexOf("*/", i) + 1;
+      continue;
+    }
+    if (ch === '"' || ch === "'" || ch === "`") {
+      let j = i + 1;
+      while (text[j] !== ch) j += text[j] === "\\" ? 2 : 1;
+      if (depth === 1) block += text.slice(i, j + 1);
+      i = j;
+      continue;
+    }
+    if (ch === "{" || ch === "[") {
+      depth += 1;
+      if (depth === 1) block = "";
+      continue;
+    }
+    if (ch === "}" || ch === "]") {
+      if (depth === 0) break;
+      depth -= 1;
+      if (depth === 0) blocks.push(block);
+      continue;
+    }
+    if (depth === 1) block += ch;
+  }
+  return blocks;
+}
+
+const field = (block, name) => {
+  const m = block.match(new RegExp(`(?:^|[\\s,])${name}:\\s*("(?:[^"\\\\]|\\\\.)*")`));
+  return m ? JSON.parse(m[1]) : undefined;
+};
+
 /** Each role's own h1, by id, from the register content. */
 const ROLE_H1 = Object.fromEntries(
-  [
-    ...source("src/content/register.ts").matchAll(
-      /\n {4}id: "([a-z-]+)",\n {4}label: "[^"]*",\n {4}eyebrow: "[^"]*",\n {4}h1: "([^"]+)"/g,
-    ),
-  ].map((m) => [m[1], m[2]]),
+  topLevelBlocks(source("src/content/register.ts"), "export const registerRoleContent")
+    .map((block) => [field(block, "id"), field(block, "h1")])
+    .filter(([id, h1]) => id && h1),
 );
 
 /** publishedFaq is [...faq, ...community]: the questions in that order. */
@@ -173,10 +225,20 @@ assert.ok(
 assert.ok(ORIGIN, "src/lib/seo.ts no longer declares siteOrigin");
 const PAGES = readPages();
 const ROLE_IDS = Object.keys(ROLE_H1);
+/** The role pages the build actually emitted, from the /register/<id>/ directories. */
+const BUILT_ROLE_IDS = [...PAGES.keys()]
+  .map((path) => path.match(/^\/register\/([^/]+)\/$/)?.[1])
+  .filter(Boolean);
 
 describe("the sources this test reads", () => {
   test("parse to what the site has", () => {
-    assert.equal(ROLE_IDS.length, 10, `register roles read: ${ROLE_IDS}`);
+    assert.ok(ROLE_IDS.length > 0, "no register role read from src/content/register.ts");
+    assert.deepEqual(
+      [...ROLE_IDS].sort(),
+      [...BUILT_ROLE_IDS].sort(),
+      "roles read and role pages built differ",
+    );
+    assert.ok(SHARE_IMAGE, "src/lib/seo.ts no longer declares shareImage.url");
     assert.ok(PICKER_H1 && COMPANY_NAME && COMPANY_NUMBER);
     assert.ok(FAQ_QUESTIONS.length > 0);
     assert.ok(PAGES.size >= 31, `only ${PAGES.size} pages built`);
@@ -362,9 +424,9 @@ describe("A6 register headings", () => {
     });
   }
 
-  test("the ten role headings are ten different headings", () => {
-    const headings = ROLE_IDS.map((id) => PAGES.get(`/register/${id}/`).h1s[0]);
-    assert.equal(new Set(headings).size, 10);
+  test("every built role page has a heading of its own", () => {
+    const headings = BUILT_ROLE_IDS.map((id) => PAGES.get(`/register/${id}/`).h1s[0]);
+    assert.equal(new Set(headings).size, headings.length, "two role pages share a heading");
     assert.ok(!headings.includes(PICKER_H1));
   });
 });
