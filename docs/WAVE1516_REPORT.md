@@ -14,7 +14,7 @@ The fix: on a machine that draws in software (no graphics card), Buddy now stand
 ## The fix
 - `src/components/buddy/buddy-software-render.js`: names a software WebGL renderer (SwiftShader, llvmpipe, softpipe, lavapipe, software rasterizer, Microsoft Basic Render). An unknown name counts as a graphics card, so nothing changes.
 - `buddy-3d.js` reports `software` and `holdStill` from its own context (in the lazy chunk, which kept the homepage's JavaScript inside its 780000 byte allowance: 779357 at base, 779923 now). `buddy-3d-controller.tsx` routes every start of motion through one `holdsStill`, the reduced-motion path plus `holdStill`. `data-buddy-renderer="software"` is set for the checks; nothing a visitor sees.
-- `Assumed (21 Dec 2026):` on a machine with no graphics card Buddy holds still between changes (his rest pose, redrawn when his form, action or placement changes) instead of idling. That is the least visible option that stops the sustained work: a lower frame rate still leaves long tasks, and antialiasing off changes his edges and still keeps the thread 99% busy.
+- `Assumed (21 Dec 2026):` on a machine with no graphics card Buddy holds still between changes (frozen at the first frame of his current action, as with reduced motion, redrawn when his form, action or placement changes) instead of idling. That is the least visible option that stops the sustained work: a lower frame rate still leaves long tasks, and antialiasing off changes his edges and still keeps the thread 99% busy.
 
 ## Before and after (this box, 1x CPU, 15 s from navigation; quiet = 5 s window after 20 s)
 | Page | Width | Long tasks first 15 s, before | after | Busy share once settled, before | after |
@@ -40,7 +40,8 @@ At 4x CPU slowdown, 390: `/about/` before 158 long tasks, 14117 ms, settled busy
 - `scripts/wave412-screenshots.py`: failed on the fix, `platform @ 1280`, the "Property" pill "changed during three viewport captures". Cause: after the scroll Buddy flies to his slot across the pill; the 100% busy base page slowed the captures enough to hide the race. The capture now waits for Buddy to land (at most 4 s). Edited gate: base pass, fix pass twice; unedited gate: base pass, fix fail twice.
 - `.github/workflows/deploy.yml`: the new node test joins the Buddy node test step; the ratchet joins the `focused` job. Job names unchanged.
 - `scripts/deploy-scope.test.mjs`: the new files listed (Buddy and shared). The rule itself is unchanged; both new files already run the Buddy checks.
-- Read, no change: `site-buddy-placement.py` (asserts motion off only), `wave909-experience.py` (its About "On this page" check is the 18 Dec flake; it now runs on a quiet page), `site-motion-pricing.py` (byte allowance, above), `site-performance.py` (not in the workflow).
+- `scripts/site-buddy-placement.py`: its "motion off while suspended" assertions (the Site menu, the partner dialog, and `buddy_corner_checks.py`'s no clear space) would pass whatever happened once motion was always off on the runner, so it now sets the same flag as `site-buddy.py` (after the fresh read, below). `buddy_corner_checks.py` is imported only by these two scripts, and both set the flag.
+- Read, no change: `wave909-experience.py` (its About "On this page" check is the 18 Dec flake; it now runs on a quiet page), `site-motion-pricing.py` (byte allowance, above), `site-performance.py` (not in the workflow).
 
 ## Local results (this box's Chromium, not the CI container)
 Static build and postbuild exit 0. Node: publish-faq 10/10, FAQ validate ok, deploy-scope 5/5, Buddy node tests 84/84 (78 at base plus 6 new), search-basics 185/185. Browser, on the final build (`ebec1f1`, or `c79f422`, whose site output is the same): site-main-thread pass, site-buddy 38/38, site-buddy-placement pass, site-motion-pricing pass, wave412-screenshots pass, site-buddy-3d pass (7 checks). On the first fix commit `0d6ad05` only (it decided the still in the controller instead of the renderer chunk, same behaviour): wave909-experience pass (64 pages, 57 interactions), wave921-ecosystem pass, site-authorities pass. Lint and `tsc` findings on touched files identical to `7e50715`; new files lint clean. Body text of all 33 built pages identical to `7e50715`.
@@ -49,8 +50,22 @@ Static build and postbuild exit 0. Node: publish-faq 10/10, FAQ validate ok, dep
 Every CI container job (Playwright 1.65 image): NOT RUN here. `site-scroll-smoke.py` NOT RUN (no Firefox or WebKit on this box). Google PageSpeed after release: for the briefing session.
 
 ## What a person would see differently
-On a phone or laptop with a graphics card: nothing. Screenshots after settling, `/`, `/about/`, `/partner-with-landlord/` at 1280 and 390, compared pixel by pixel with `7e50715`: with reduced motion identical; on the graphics card path (the opt-in, the code a card takes) at most 114 changed pixels, all inside Buddy's box (his idle animation's phase); the homepage identical. On a machine with no graphics card (Google's lab, some virtual machines, a browser that has blocked its card): Buddy stands in his rest pose instead of idling, and his chat and showcase gestures do not animate, as with reduced motion; up to 9953 changed pixels, all inside his box.
+On a phone or laptop with a graphics card: nothing. Screenshots after settling, `/`, `/about/`, `/partner-with-landlord/` at 1280 and 390, compared pixel by pixel with `7e50715`: with reduced motion identical; on the graphics card path (the opt-in, the code a card takes) at most 114 changed pixels, all inside Buddy's box (his idle animation's phase); the homepage identical. On a machine with no graphics card (Google's lab, some virtual machines, a browser that has blocked its card): Buddy is frozen at the first frame of his current action, as with reduced motion, instead of idling, and his chat and showcase gestures do not animate, as with reduced motion; up to 9953 changed pixels, all inside his box.
 
 ## Open questions
 - Google's lab renderer name is not observable from here. If it is not one the list names, PageSpeed will not improve; the briefing session's PageSpeed run is the proof.
 - The homepage JavaScript sits 77 bytes under its 780000 byte allowance (643 at base); the next homepage addition will meet it.
+
+## After the fresh read
+Verdict: READY WITH NOTES. This pass (`47817c6` and this report) changed:
+- `site-buddy-placement.py` sets `window.__buddySoftwareMotion = true` in both its contexts, so its "motion off while suspended" lines observe a real stop again. Proof by mutation in a throwaway copy (`animated={true}` in `buddy-actor.tsx`, so a hidden or suspended Buddy keeps moving): with the flag the check fails (exit 1, at `buddy_corner_checks.py`'s no clear space wait); with the flag removed it passes (exit 0), which is the lost coverage. On the fix it passes (exit 0).
+- `site-main-thread.py` reports a page that cannot be measured as that page's failure and goes on. Proof: `/about/` replaced by a page with no Buddy gives 3 failures (`/about/` at both widths and the control, each "could not be measured") and the other 6 rows still measured.
+- The `holdStill` comment in `buddy-3d.js` now gives the measured saving (779923 bytes against 780002 when decided in the controller; the `buddy-3d` chunk loads on the homepage and counts). The workflow comment counts five focused checks.
+- Wording: frozen at the first frame of his current action, as with reduced motion.
+
+Not changed, and why:
+- The homepage JavaScript has 77 bytes left under its 780000 byte allowance: the chair should know before any homepage work.
+- The still path has no journey check in CI beyond the ratchet (motion off on four pages, on in its control); the Buddy journeys deliberately take the motion path.
+- The remark that Firefox reports its own name as RENDERER is from memory, not measured here; an unrecognised name only means Buddy keeps idling, so it cannot make anything less safe.
+
+Runs after this pass, this box: build and postbuild exit 0; Buddy node tests 84/84, deploy-scope 5/5, search-basics 185/185; site-main-thread twice, 0 failures each (inner pages 0.000 to 0.001, control 0.999); site-buddy-placement exit 0; site-buddy 38/38.
